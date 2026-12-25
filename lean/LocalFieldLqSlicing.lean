@@ -59,8 +59,11 @@ standard Lean 4 foundational axioms `{propext, Classical.choice, Quot.sound}`.
 #print axioms LocalFieldLqSlicing.hensel_uv_linearization_mod_pEj
 #print axioms LocalFieldLqSlicing.erdos_kahane_good_block_lift_card_le_four
 #print axioms LocalFieldLqSlicing.erdos_kahane_bad_units_card_bound
+#print axioms LocalFieldLqSlicing.erdos_kahane_concrete_bad_units_tree_card_bound
 #print axioms LocalFieldLqSlicing.erdos_kahane_covering_exponent_bound
+#print axioms LocalFieldLqSlicing.erdos_kahane_binomial_covering_exponent_bound
 #print axioms LocalFieldLqSlicing.padic_pisot_exact_overlap_pigeonhole
+#print axioms LocalFieldLqSlicing.padic_pisot_exact_overlap_pigeonhole_int
 #print axioms LocalFieldLqSlicing.padic_pisot_archimedean_tail_bound
 #print axioms LocalFieldLqSlicing.strassmann_poly_tail_truncation_mod
 
@@ -76,9 +79,12 @@ standard Lean 4 foundational axioms `{propext, Classical.choice, Quot.sound}`.
 #print axioms LocalFieldLqSlicing.frobenius_one_unit_pow_eq_one
 #print axioms LocalFieldLqSlicing.frobenius_one_plus_t_exact_order
 #print axioms LocalFieldLqSlicing.frobenius_r_gen_card_lt_pm
+#print axioms LocalFieldLqSlicing.frobenius_general_units_r_gen_card_lt
 #print axioms LocalFieldLqSlicing.u_one_plus_t2_exact_order
 #print axioms LocalFieldLqSlicing.even_subring_ifs_invariant
 #print axioms LocalFieldLqSlicing.even_subring_full_slice_counterexample
 #print axioms LocalFieldLqSlicing.affine_skew_projection_equivariance
 #print axioms LocalFieldLqSlicing.affine_powers_span_dim_eq_ceil_div
 #print axioms LocalFieldLqSlicing.affine_walk_exact_m_step_haar_mixing
+#print axioms LocalFieldLqSlicing.affine_walk_not_haar_mixing_of_val_ge_two
+#print axioms LocalFieldLqSlicing.affine_walk_exact_m_step_haar_mixing_iff

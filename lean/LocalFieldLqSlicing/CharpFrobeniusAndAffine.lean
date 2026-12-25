@@ -24,6 +24,7 @@ This module formalizes **Proposition C(a), (b), and (c)** for truncated polynomi
    - `frobenius_one_unit_pow_eq_one`
    - `frobenius_one_plus_t_exact_order`
    - `frobenius_r_gen_card_lt_pm`
+   - `frobenius_general_units_r_gen_card_lt`
    - `frobenius_box_dim_zero`
 
 2. **Proposition C(b) — Explicit `u = 1 + t^2` Subfield Slicing & Projection Counterexample**:
@@ -35,6 +36,7 @@ This module formalizes **Proposition C(a), (b), and (c)** for truncated polynomi
    - `affine_skew_projection_equivariance`
    - `affine_powers_span_dim_eq_ceil_div`
    - `affine_walk_exact_m_step_haar_mixing`, `affineWalkEquiv`
+   - `affine_walk_not_haar_mixing_of_val_ge_two`, `affine_walk_exact_m_step_haar_mixing_iff`
 -/
 
 @[expose] public section
@@ -553,6 +555,105 @@ lemma natCard_truncPolyRing_units (F : Type*) [Field F] [Fintype F] {m : ℕ} (h
   have hne0 : Fintype.card {a : F // a ≠ 0} = Fintype.card F - 1 := by
     rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]
   rw [hne0]
+
+/-- **Proposition C(a), General Unit-Group Frobenius Bound**: Over any finite field `F` of prime
+characteristic `p`, every `r`-generator subgroup `H = Subgroup.closure S` of the full unit group
+`(F[t]/(t^m))ˣ` (`m ≥ 1`, `r ≥ 1`, without restricting generators to 1-units) splits via the
+constant-term homomorphism `eval₀ : R_mˣ →* Fˣ` and its 1-unit part, satisfying
+`Nat.card H ≤ (|F| - 1) * (p ^ Nat.clog p m) ^ r < (|F| - 1) * (p * m) ^ r`. -/
+theorem frobenius_general_units_r_gen_card_lt {F : Type*} [Field F] [Fintype F] (p : ℕ)
+    (hp : p.Prime) [CharP F p] (m r : ℕ) (hm : 1 ≤ m) (hr : 1 ≤ r)
+    (S : Finset (TruncPolyRing F m)ˣ) (hcard : S.card = r) :
+    Nat.card (Subgroup.closure (S : Set (TruncPolyRing F m)ˣ)) ≤
+      (Fintype.card F - 1) * (p ^ Nat.clog p m) ^ r ∧
+    Nat.card (Subgroup.closure (S : Set (TruncPolyRing F m)ˣ)) <
+      (Fintype.card F - 1) * (p * m) ^ r := by
+  classical
+  let _ : Fintype (TruncPolyRing F m) := truncPolyRingFintype F m
+  obtain ⟨φ, hφ⟩ := truncCoeffVec_zero_eq_eval_zero (F := F) hm
+  have hφ_alg : ∀ c : F, φ (algebraMap F (TruncPolyRing F m) c) = c := fun c => by
+    rw [hφ]
+    change truncCoeffVec F m (truncMk F m (Polynomial.C c)) ⟨0, hm⟩ = c
+    rw [truncCoeffVec_truncMk, Polynomial.coeff_C_zero]
+  let c0 : (TruncPolyRing F m)ˣ →* Fˣ := Units.map φ.toMonoidHom
+  let inc : Fˣ →* (TruncPolyRing F m)ˣ :=
+    Units.map (algebraMap F (TruncPolyRing F m)).toMonoidHom
+  have hc0_inc : ∀ a : Fˣ, c0 (inc a) = a := fun a => Units.ext (hφ_alg a.1)
+  let u1 : (TruncPolyRing F m)ˣ →* (TruncPolyRing F m)ˣ :=
+    { toFun := fun g => g * (inc (c0 g))⁻¹
+      map_one' := by simp
+      map_mul' := fun g h => by
+        rw [map_mul, map_mul, mul_inv_rev, mul_comm (inc (c0 h))⁻¹]
+        exact mul_mul_mul_comm g h (inc (c0 g))⁻¹ (inc (c0 h))⁻¹ }
+  have hu1_one_unit : ∀ g : (TruncPolyRing F m)ˣ,
+      ∃ h : TruncPolyRing F m, ((u1 g : (TruncPolyRing F m)ˣ) : TruncPolyRing F m) =
+        1 + tVar F m * h := by
+    intro g
+    have hc0_u1 : c0 (u1 g) = 1 := by
+      change c0 (g * (inc (c0 g))⁻¹) = 1
+      rw [map_mul, map_inv, hc0_inc, mul_inv_cancel]
+    have hcoeff0 : truncCoeffVec F m (u1 g : TruncPolyRing F m) ⟨0, hm⟩ = 1 := by
+      rw [← hφ]
+      exact congrArg Units.val hc0_u1
+    obtain ⟨P, hP⟩ := Ideal.Quotient.mk_surjective (u1 g : TruncPolyRing F m)
+    change truncMk F m P = (u1 g : TruncPolyRing F m) at hP
+    have hP0 : P.coeff 0 = 1 := by
+      simpa [← hP, truncCoeffVec_truncMk] using hcoeff0
+    have hX : (Polynomial.X : Polynomial F) ∣ P - 1 := by
+      have h1 : (Polynomial.X : Polynomial F) ^ 1 ∣ P - 1 :=
+        X_pow_dvd_of_coeff_eq_zero fun i hi => by
+          have hi0 : i = 0 := by omega
+          subst hi0
+          simp [hP0]
+      simpa using h1
+    rcases hX with ⟨Q, hQ⟩
+    refine ⟨truncMk F m Q, ?_⟩
+    rw [← hP]
+    have hP_eq : P = 1 + Polynomial.X * Q := by
+      calc
+        P = 1 + (P - 1) := by ring
+        _ = 1 + Polynomial.X * Q := by rw [hQ]
+    rw [hP_eq, map_add, map_one, map_mul]
+    rfl
+  let S1 : Finset (TruncPolyRing F m)ˣ := S.image u1
+  let H := Subgroup.closure (S : Set (TruncPolyRing F m)ˣ)
+  let H1 := Subgroup.closure (S1 : Set (TruncPolyRing F m)ˣ)
+  have hu1_mem : ∀ g ∈ H, u1 g ∈ H1 := by
+    have hle : H ≤ H1.comap u1 := by
+      rw [Subgroup.closure_le]
+      intro g hg
+      exact Subgroup.subset_closure (Finset.mem_coe.mpr (Finset.mem_image_of_mem u1 hg))
+    exact fun g hg => hle hg
+  let ψ : H → Fˣ × H1 := fun g => (c0 g.1, ⟨u1 g.1, hu1_mem g.1 g.2⟩)
+  have hψ_inj : Function.Injective ψ := by
+    intro g h hgh
+    have hc : c0 g.1 = c0 h.1 := congrArg Prod.fst hgh
+    have hu : u1 g.1 = u1 h.1 := congrArg (fun p => p.2.1) hgh
+    apply Subtype.ext
+    calc
+      g.1 = u1 g.1 * inc (c0 g.1) := by simp [u1]
+      _ = u1 h.1 * inc (c0 h.1) := by rw [hu, hc]
+      _ = h.1 := by simp [u1]
+  have hS1_units : ∀ g ∈ S1, ∃ h : TruncPolyRing F m, (g : TruncPolyRing F m) = 1 + tVar F m * h := by
+    intro g hg
+    rcases Finset.mem_image.mp hg with ⟨x, _, rfl⟩
+    exact hu1_one_unit x
+  have hH1_le : Nat.card H1 ≤ (p ^ Nat.clog p m) ^ r := by
+    have h1 := frobenius_r_gen_card_le p hp m S1 hS1_units
+    have hcard_le : S1.card ≤ r := hcard ▸ Finset.card_image_le
+    exact le_trans h1 (Nat.pow_le_pow_right (pow_pos hp.pos _) hcard_le)
+  have hle : Nat.card H ≤ (Fintype.card F - 1) * (p ^ Nat.clog p m) ^ r := by
+    calc
+      Nat.card H ≤ Nat.card (Fˣ × H1) := Nat.card_le_card_of_injective ψ hψ_inj
+      _ = Nat.card Fˣ * Nat.card H1 := Nat.card_prod Fˣ H1
+      _ = (Fintype.card F - 1) * Nat.card H1 := by
+        rw [Nat.card_eq_fintype_card, Fintype.card_units]
+      _ ≤ (Fintype.card F - 1) * (p ^ Nat.clog p m) ^ r :=
+        Nat.mul_le_mul_left _ hH1_le
+  refine ⟨hle, lt_of_le_of_lt hle ?_⟩
+  have hF_sub_pos : 0 < Fintype.card F - 1 := Nat.sub_pos_of_lt Fintype.one_lt_card
+  exact Nat.mul_lt_mul_of_pos_left
+    (Nat.pow_lt_pow_left (pow_clog_lt_mul hp.one_lt hm) (by omega)) hF_sub_pos
 
 /-! ## Section 2: Proposition C(b) — Explicit `u = 1 + t^2` Subfield Slicing & Projection Counterexample -/
 
@@ -1149,5 +1250,93 @@ noncomputable def affineWalkEquiv (F : Type*) [Field F] [Fintype F] (m : ℕ)
     (Fin m → F) ≃ TruncPolyRing F m :=
   Equiv.ofBijective (affineWalkMap v θ₀)
     (affine_walk_exact_m_step_haar_mixing F m hv hα θ₀).1
+
+/-- **Proposition C(c), Part 4 — Non-Mixing Converse for Valuation `d ≥ 2`**:
+Over a finite field `F` with `m ≥ 2` and `d ≥ 2`, if `v = 1 + t^d * α` with `IsUnit α`, then the
+span `W = span_F {1, v, ..., v^{m-1}}` has strict dimension `(m + d - 1) / d < m`. Consequently,
+for every initial slope `θ₀ ∈ R_m`, `affineWalkMap v θ₀` is NOT surjective (hence NOT bijective),
+misses some `y ∈ R_m` where its pushforward assigns mass `0 ≠ uniformDist R_m y`, and fails to
+produce the uniform Haar distribution on `R_m`. -/
+theorem affine_walk_not_haar_mixing_of_val_ge_two (F : Type*) [Field F] [Fintype F]
+    {m d : ℕ} (hm : 2 ≤ m) (hd : 2 ≤ d)
+    {v α : TruncPolyRing F m} (hv : v = 1 + (tVar F m) ^ d * α) (hα : IsUnit α)
+    (θ₀ : TruncPolyRing F m) :
+    letI : Fintype (TruncPolyRing F m) := truncPolyRingFintype F m
+    letI : DecidableEq (TruncPolyRing F m) := Classical.decEq _
+    ¬ Function.Surjective (affineWalkMap v θ₀) ∧
+    ¬ Function.Bijective (affineWalkMap v θ₀) ∧
+    (∃ y : TruncPolyRing F m,
+      y ∉ Set.range (affineWalkMap v θ₀) ∧
+      pushforwardDist (affineWalkMap v θ₀) (uniformDist (Fin m → F)) y = 0 ∧
+      pushforwardDist (affineWalkMap v θ₀) (uniformDist (Fin m → F)) y ≠
+        uniformDist (TruncPolyRing F m) y) ∧
+    pushforwardDist (affineWalkMap v θ₀) (uniformDist (Fin m → F)) ≠
+      uniformDist (TruncPolyRing F m) := by
+  classical
+  let _ : Fintype (TruncPolyRing F m) := truncPolyRingFintype F m
+  let _ : DecidableEq (TruncPolyRing F m) := Classical.decEq _
+  let W : Submodule F (TruncPolyRing F m) :=
+    Submodule.span F (Set.range (fun j : Fin m => v ^ j.val))
+  have hdim_W : Module.finrank F W = (m + d - 1) / d :=
+    affine_powers_span_dim_eq_ceil_div (F := F) (m := m) (d := d) (by omega)
+      (v := v) (w := (tVar F m) ^ d * α) (α := α) hv rfl hα
+  have hceil_lt : (m + d - 1) / d < m := by
+    rw [Nat.div_lt_iff_lt_mul (by omega)]
+    have hmd : m + d ≤ m * d := by
+      rcases le_total m d with h | h
+      · exact le_trans (by omega : m + d ≤ 2 * d) (Nat.mul_le_mul_right d hm)
+      · exact le_trans (by omega : m + d ≤ m * 2) (Nat.mul_le_mul_left m hd)
+    omega
+  have hW_ne_top : W ≠ ⊤ := fun htop => by
+    have hdim_R : Module.finrank F (TruncPolyRing F m) = m := by
+      rw [(truncPolyRingEquivFun F m).finrank_eq, Module.finrank_fin_fun]
+    have : Module.finrank F W = m := by rw [htop, finrank_top, hdim_R]
+    omega
+  have hex : ∃ x : TruncPolyRing F m, x ∉ W := by
+    by_contra hall
+    push Not at hall
+    exact hW_ne_top (eq_top_iff.mpr fun x _ => hall x)
+  obtain ⟨x, hxW⟩ := hex
+  let y : TruncPolyRing F m := v ^ m * θ₀ + x
+  have hy_not_range : y ∉ Set.range (affineWalkMap v θ₀) := by
+    rintro ⟨c, hc⟩
+    have hsum : ∑ j : Fin m, algebraMap F (TruncPolyRing F m) (c j) * v ^ j.val =
+        ∑ j : Fin m, c j • v ^ j.val :=
+      Finset.sum_congr rfl fun j _ => (Algebra.smul_def (c j) (v ^ j.val)).symm
+    have hx_eq : x = ∑ j : Fin m, c j • v ^ j.val :=
+      (by simpa [affineWalkMap, y, hsum] using hc : (∑ j : Fin m, c j • v ^ j.val) = x).symm
+    exact hxW (hx_eq ▸ Submodule.sum_mem W fun j _ =>
+      Submodule.smul_mem W (c j) (Submodule.subset_span ⟨j, rfl⟩))
+  have hpush_zero : pushforwardDist (affineWalkMap v θ₀) (uniformDist (Fin m → F)) y = 0 := by
+    refine Finset.sum_eq_zero fun c _ => ?_
+    simp [show affineWalkMap v θ₀ c ≠ y from fun h => hy_not_range ⟨c, h⟩]
+  have hy_ne : pushforwardDist (affineWalkMap v θ₀) (uniformDist (Fin m → F)) y ≠
+      uniformDist (TruncPolyRing F m) y := by
+    rw [hpush_zero, uniformDist, one_div]
+    exact ne_of_lt (inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos))
+  exact ⟨fun hsurj => hy_not_range (hsurj y), fun hbij => hy_not_range (hbij.2 y),
+    ⟨y, hy_not_range, hpush_zero, hy_ne⟩, fun h => hy_ne (congrFun h y)⟩
+
+/-- **Proposition C(c), Part 5 — Sharp Two-Sided Exact `m`-Step Haar Mixing Dichotomy**:
+Over any finite field `F` with `m ≥ 2` and `d ≥ 1`, for `v = 1 + t^d * α` (`IsUnit α`) and every
+initial slope `θ₀ ∈ R_m`, the `m`-step affine walk `affineWalkMap v θ₀` is bijective and pushes
+forward the uniform distribution on `Fin m → F` to the exact uniform Haar measure on `R_m`
+**if and only if** `d = 1` (exact valuation `v_t(v - 1) = 1`). -/
+theorem affine_walk_exact_m_step_haar_mixing_iff (F : Type*) [Field F] [Fintype F]
+    {m d : ℕ} (hm : 2 ≤ m) (hd : 1 ≤ d)
+    {v α : TruncPolyRing F m} (hv : v = 1 + (tVar F m) ^ d * α) (hα : IsUnit α)
+    (θ₀ : TruncPolyRing F m) :
+    letI : Fintype (TruncPolyRing F m) := truncPolyRingFintype F m
+    letI : DecidableEq (TruncPolyRing F m) := Classical.decEq _
+    (Function.Bijective (affineWalkMap v θ₀) ∧
+      pushforwardDist (affineWalkMap v θ₀) (uniformDist (Fin m → F)) =
+        uniformDist (TruncPolyRing F m)) ↔ d = 1 := by
+  constructor
+  · intro h
+    by_contra hd1
+    have hd2 : 2 ≤ d := by omega
+    exact (affine_walk_not_haar_mixing_of_val_ge_two F hm hd2 hv hα θ₀).2.1 h.1
+  · rintro rfl
+    exact affine_walk_exact_m_step_haar_mixing F m (by simpa using hv) hα θ₀
 
 end LocalFieldLqSlicing

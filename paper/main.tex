@@ -2211,16 +2211,16 @@ the characteristic-$0$ versus characteristic-$p$ dichotomy.
 The companion Lean~4.36.0 library (built against Mathlib and \texttt{teorth/pfr}
 \cite{PFRLean} with \texttt{autoImplicit = false}, \texttt{relaxedAutoImplicit = false},
 zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and zero
-compiler warnings) comprises $7{,}834$ lines across seven files ($135$ public
-theorems/lemmas and $59$ public definitions):
+compiler warnings) comprises $8{,}329$ lines across seven files ($142$ public
+theorems/lemmas and $60$ public definitions):
 \begin{itemize}
   \item \texttt{UltrametricRenyi.lean} ($1{,}692$ lines, $32$ theorems/lemmas);
   \item \texttt{ZModLocalFourierKVM.lean} ($1{,}639$ lines, $20$ theorems/lemmas);
   \item \texttt{CharpLqPFRAndPolyDigits.lean} ($1{,}298$ lines, $15$ theorems/lemmas);
-  \item \texttt{PadicErdosKahaneAndPisot.lean} ($999$ lines, $22$ theorems/lemmas);
+  \item \texttt{PadicErdosKahaneAndPisot.lean} ($1{,}299$ lines, $26$ theorems/lemmas);
   \item \texttt{PadicOdometerAndSlicing.lean} ($969$ lines, $14$ theorems/lemmas);
-  \item \texttt{CharpFrobeniusAndAffine.lean} ($1{,}153$ lines, $32$ theorems/lemmas);
-  \item \texttt{LocalFieldLqSlicing.lean} ($84$ lines, executing $51$ substantive
+  \item \texttt{CharpFrobeniusAndAffine.lean} ($1{,}342$ lines, $35$ theorems/lemmas);
+  \item \texttt{LocalFieldLqSlicing.lean} ($90$ lines, executing $57$ substantive
   \texttt{\#print axioms} checks, all strictly confined to
   $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$).
 \end{itemize}
@@ -2276,12 +2276,12 @@ Thm.~\ref{thm:A3}(a)--(d)
 & \texttt{PadicErdosKahaneAndPisot.lean}: \texttt{hensel\_two\_by\_two\_det\_isUnit},
 \texttt{hensel\_linear\_map\_bijective}, \texttt{hensel\_uv\_linearization\_mod\_pEj},
 \texttt{erdos\_kahane\_good\_block\_lift\_card\_le\_four},
-\texttt{erdos\_kahane\_bad\_units\_card\_bound},
-\texttt{erdos\_kahane\_covering\_exponent\_bound},
-\texttt{padic\_pisot\_exact\_overlap\_pigeonhole} ($a \in \N, D \subset \N$),
+\texttt{erdos\_kahane\_concrete\_bad\_units\_tree\_card\_bound} (direct \texttt{ZMod} tree wiring),
+\texttt{erdos\_kahane\_binomial\_covering\_exponent\_bound} (full $\sum_{k=0}^{B_{\mathrm{bad}}}\binom{J-1}{k}$ sum),
+\texttt{padic\_pisot\_exact\_overlap\_pigeonhole\_int} (signed $a \in \Z, D \subset \Z$),
 \texttt{padic\_pisot\_archimedean\_tail\_bound} (uniform $\{0,\dots,M-1\}$, $a \in \N$),
 \texttt{strassmann\_poly\_tail\_truncation\_mod}.
-& Continuous $\dimH = 0$ summation over $M \ge 1$; Weierstrass/Strassmann root-ball exclusion (Lem.~\ref{lem:strassmann-roots}); $p$-adic martingale H\"older interpolation (Lem.~\ref{lem:martingale-interp}); signed $a \in \Z$, general $D \subset \Z$, non-uniform weights, and Riemann--Lebesgue limit; char-$p$ isometry integral (Thm.~\ref{thm:A3}(d)). \\
+& Continuous $\dimH = 0$ summation over $M \ge 1$; Weierstrass/Strassmann root-ball exclusion (Lem.~\ref{lem:strassmann-roots}); $p$-adic martingale H\"older interpolation (Lem.~\ref{lem:martingale-interp}); general-weight Fourier tail and Riemann--Lebesgue limit; char-$p$ isometry integral (Thm.~\ref{thm:A3}(d)). \\
 \hline
 Prop.~\ref{prop:B1}, Thm.~\ref{thm:B2}, Thm.~\ref{thm:B3}
 & \texttt{PadicOdometerAndSlicing.lean}: \texttt{odd\_prime\_principal\_unit\_exact\_order},
@@ -2293,13 +2293,13 @@ Prop.~\ref{prop:B1}, Thm.~\ref{thm:B2}, Thm.~\ref{thm:B3}
 Prop.~\ref{prop:C}(a)--(c)
 & \texttt{CharpFrobeniusAndAffine.lean}: \texttt{frobenius\_one\_unit\_pow\_eq\_one},
 \texttt{frobenius\_one\_plus\_t\_exact\_order},
-\texttt{frobenius\_r\_gen\_card\_lt\_pm} ($1$-unit generators in $U_1(R_m)$),
+\texttt{frobenius\_general\_units\_r\_gen\_card\_lt} (all units $\Gamma \le R_m^\times$, exact $(Q-1)$ factor),
 \texttt{u\_one\_plus\_t2\_exact\_order},
 \texttt{even\_subring\_ifs\_invariant}, \texttt{even\_subring\_full\_slice\_counterexample},
 \texttt{affine\_skew\_projection\_equivariance},
 \texttt{affine\_powers\_span\_dim\_eq\_ceil\_div},
-\texttt{affine\_walk\_exact\_m\_step\_haar\_mixing} ($v_t(u-1)=1$ mixing direction).
-& $\FQ^\times$ factor $(Q-1)$ for general $\Gamma \le \OK^\times$; converse $v_t(u-1) \ge 2$ non-mixing (immediate from rank $\lceil m/d \rceil < m$); passage from $R_m$ to profinite $\FQ[[t]]$ and continuous $\dimH, \dimB$ limits. \\
+\texttt{affine\_walk\_exact\_m\_step\_haar\_mixing\_iff} (full two-sided $v_t(u-1)=1$ dichotomy).
+& Passage from finite rings $R_m = \FQ[t]/(t^m)$ to profinite $\FQ[[t]]$ and continuous $\dimH, \dimB$ limits for $\overline{\Gamma}$, $\mathcal{O}_F = \FQ[[t^2]]$, and $\overline{\Gamma_{u,\FQ} \cdot 0}$. \\
 \hline
 \end{tabular}
 \end{table}

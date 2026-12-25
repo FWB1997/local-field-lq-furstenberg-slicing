@@ -521,6 +521,130 @@ theorem erdos_kahane_bad_units_card_bound {p E J B_bad : ℕ}
       Nat.mul_le_mul_left _ hmono
     _ = p ^ (2 * E) * 4 ^ (J - 1 - B_bad) * (p ^ (2 * E)) ^ B_bad := by ring
 
+/-- Concrete block-lift projection from `(ZMod (p ^ (E * (t + 2))))²` to
+`(ZMod (p ^ (E * (t + 1))))²` via `ZMod.castHom`. -/
+def projUV (p E t : ℕ) [NeZero (p ^ (E * (t + 2)))] [NeZero (p ^ (E * (t + 1)))] :
+    ZMod (p ^ (E * (t + 2))) × ZMod (p ^ (E * (t + 2))) →
+    ZMod (p ^ (E * (t + 1))) × ZMod (p ^ (E * (t + 1))) :=
+  let f := ZMod.castHom
+    (Nat.pow_dvd_pow p (Nat.mul_le_mul_left E (Nat.le_succ (t + 1))))
+    (ZMod (p ^ (E * (t + 1))))
+  fun y => (f y.1, f y.2)
+
+/-- Coordinate reconstruction for a single mod-`p^(E*(t+2))` lift projecting to `x` mod
+`p^(E*(t+1))`. -/
+private theorem zmod_castHom_lift_reconstruct {p E t : ℕ} (hp : 0 < p)
+    [NeZero (p ^ (E * (t + 2)))] [NeZero (p ^ (E * (t + 1)))] [NeZero (p ^ E)]
+    {z : ZMod (p ^ (E * (t + 2)))} {x : ZMod (p ^ (E * (t + 1)))}
+    (hfz : ZMod.castHom
+      (Nat.pow_dvd_pow p (Nat.mul_le_mul_left E (Nat.le_succ (t + 1))))
+      (ZMod (p ^ (E * (t + 1)))) z = x) :
+    ((x.val + (((z.val / p ^ (E * (t + 1)) : ℕ) : ZMod (p ^ E)).val) *
+        p ^ (E * (t + 1)) : ℕ) : ZMod (p ^ (E * (t + 2)))) = z := by
+  have hm : 0 < p ^ (E * (t + 1)) := pow_pos hp _
+  have hM : p ^ (E * (t + 2)) = p ^ (E * (t + 1)) * p ^ E := by
+    rw [show E * (t + 2) = E * (t + 1) + E by ring, pow_add]
+  have hmod : z.val % p ^ (E * (t + 1)) = x.val := by
+    have h1 : ZMod.castHom
+        (Nat.pow_dvd_pow p (Nat.mul_le_mul_left E (Nat.le_succ (t + 1))))
+        (ZMod (p ^ (E * (t + 1)))) (z.val : ZMod (p ^ (E * (t + 2)))) = x := by
+      simpa [ZMod.natCast_zmod_val] using hfz
+    rw [map_natCast] at h1
+    rw [← h1, ZMod.val_natCast]
+  have hdiv_lt : z.val / p ^ (E * (t + 1)) < p ^ E := by
+    rw [Nat.div_lt_iff_lt_mul hm]
+    have hzlt : z.val < p ^ (E * (t + 1)) * p ^ E := by
+      rw [← hM]
+      exact z.val_lt
+    linarith
+  have hα : (((z.val / p ^ (E * (t + 1)) : ℕ) : ZMod (p ^ E))).val =
+      z.val / p ^ (E * (t + 1)) := by
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt hdiv_lt]
+  have hval : x.val + (((z.val / p ^ (E * (t + 1)) : ℕ) : ZMod (p ^ E))).val *
+      p ^ (E * (t + 1)) = z.val := by
+    rw [hα, ← hmod]
+    have hdm := Nat.div_add_mod z.val (p ^ (E * (t + 1)))
+    linarith
+  rw [hval, ZMod.natCast_zmod_val]
+
+/-- Concrete wiring of `erdos_kahane_good_block_lift_card_le_four` into
+`erdos_kahane_bad_units_card_bound` for a sequence of unit-pair sets `S t` over
+`(ZMod (p ^ (E * (t + 1))))²` connected by `projUV`. -/
+theorem erdos_kahane_concrete_bad_units_tree_card_bound {p E J B_bad : ℕ}
+    (hp : Nat.Prime p) [NeZero p] (hE : 1 ≤ E) (hJ : 1 ≤ J) (hB : B_bad ≤ J - 1)
+    (badBlocks : Finset (Fin (J - 1))) (hbad_card : badBlocks.card ≤ B_bad)
+    (S : ∀ t, Finset (ZMod (p ^ (E * (t + 1))) × ZMod (p ^ (E * (t + 1)))))
+    (hproj_mem : ∀ t, t < J - 1 → ∀ y ∈ S (t + 1), projUV p E t y ∈ S t)
+    (hgood : ∀ t (ht : t < J - 1), ⟨t, ht⟩ ∉ badBlocks →
+      ∃ n : ℕ, 1 ≤ n ∧
+        ∀ y ∈ S (t + 1),
+          ¬ p ∣ (projUV p E t y).1.val ∧
+          ¬ p ∣ (projUV p E t y).2.val ∧
+          inBadBox p E (t + 2) (y.1 ^ n * y.2) ∧
+          inBadBox p E (t + 2) (y.1 ^ (n + 1) * y.2)) :
+    (S (J - 1)).card ≤ p ^ (2 * E) * 4 ^ (J - 1 - B_bad) * (p ^ (2 * E)) ^ B_bad := by
+  have hroot : (S 0).card ≤ p ^ (2 * E) := by
+    calc
+      (S 0).card ≤ Fintype.card (ZMod (p ^ (E * (0 + 1))) × ZMod (p ^ (E * (0 + 1)))) :=
+        Finset.card_le_univ (S 0)
+      _ = p ^ (2 * E) := by
+        simp [Fintype.card_prod, ZMod.card, two_mul, pow_add]
+  have hlift_inj : ∀ (t : ℕ) (x : ZMod (p ^ (E * (t + 1))) × ZMod (p ^ (E * (t + 1)))),
+      Set.InjOn
+        (fun y : ZMod (p ^ (E * (t + 2))) × ZMod (p ^ (E * (t + 2))) =>
+          ((((y.1.val / p ^ (E * (t + 1)) : ℕ) : ZMod (p ^ E)),
+            ((y.2.val / p ^ (E * (t + 1)) : ℕ) : ZMod (p ^ E)))))
+        ↑((S (t + 1)).filter (fun y => projUV p E t y = x)) := by
+    intro t x y₁ hy₁ y₂ hy₂ hEq
+    dsimp only at hEq
+    rcases Prod.mk.inj hEq with ⟨hEq1, hEq2⟩
+    have h1 : projUV p E t y₁ = x := (Finset.mem_filter.mp hy₁).2
+    have h2 : projUV p E t y₂ = x := (Finset.mem_filter.mp hy₂).2
+    have h1_1 := zmod_castHom_lift_reconstruct (p := p) (E := E) (t := t) hp.pos (congrArg Prod.fst h1)
+    have h1_2 := zmod_castHom_lift_reconstruct (p := p) (E := E) (t := t) hp.pos (congrArg Prod.snd h1)
+    have h2_1 := zmod_castHom_lift_reconstruct (p := p) (E := E) (t := t) hp.pos (congrArg Prod.fst h2)
+    have h2_2 := zmod_castHom_lift_reconstruct (p := p) (E := E) (t := t) hp.pos (congrArg Prod.snd h2)
+    apply Prod.ext
+    · rw [← h1_1, ← h2_1, hEq1]
+    · rw [← h1_2, ← h2_2, hEq2]
+  refine erdos_kahane_bad_units_card_bound hp.two_le hE hJ hB
+    (fun t => ZMod (p ^ (E * (t + 1))) × ZMod (p ^ (E * (t + 1))))
+    S (fun t => projUV p E t) badBlocks hbad_card hroot hproj_mem ?_ ?_
+  · intro t _ _ x _
+    calc
+      ((S (t + 1)).filter (fun y => projUV p E t y = x)).card
+          ≤ (Finset.univ : Finset (ZMod (p ^ E) × ZMod (p ^ E))).card :=
+            Finset.card_le_card_of_injOn _ (fun _ _ => Finset.mem_univ _) (hlift_inj t x)
+      _ = p ^ (2 * E) := by
+            simp [Finset.card_univ, Fintype.card_prod, ZMod.card, two_mul, pow_add]
+  · intro t ht hnotbad x _
+    set F := (S (t + 1)).filter (fun y => projUV p E t y = x)
+    rcases F.eq_empty_or_nonempty with hempty | ⟨y₀, hy₀⟩
+    · simp [hempty]
+    · obtain ⟨n, hn, hygood⟩ := hgood t ht hnotbad
+      have hy₀_mem : y₀ ∈ S (t + 1) := (Finset.mem_filter.mp hy₀).1
+      have hy₀_proj : projUV p E t y₀ = x := (Finset.mem_filter.mp hy₀).2
+      have h0 := hygood y₀ hy₀_mem
+      rw [hy₀_proj] at h0
+      refine le_trans ?_
+        (erdos_kahane_good_block_lift_card_le_four (p := p) (E := E) (j := t + 2) (n := n)
+          hp (by omega) hn h0.1 h0.2.1)
+      refine Finset.card_le_card_of_injOn _ ?_ (hlift_inj t x)
+      intro y hy
+      rw [Finset.mem_coe] at hy ⊢
+      have hy_mem : y ∈ S (t + 1) := (Finset.mem_filter.mp hy).1
+      have hy_proj : projUV p E t y = x := (Finset.mem_filter.mp hy).2
+      have hrec1 := zmod_castHom_lift_reconstruct (p := p) (E := E) (t := t) hp.pos
+        (congrArg Prod.fst hy_proj)
+      have hrec2 := zmod_castHom_lift_reconstruct (p := p) (E := E) (t := t) hp.pos
+        (congrArg Prod.snd hy_proj)
+      have hg := hygood y hy_mem
+      have hsub : t + 2 - 1 = t + 1 := by omega
+      rw [Finset.mem_filter]
+      refine ⟨Finset.mem_univ _, ?_, ?_⟩
+      · simpa only [hsub, Nat.cast_mul, Nat.cast_pow, hrec1, hrec2] using hg.2.2.1
+      · simpa only [hsub, Nat.cast_mul, Nat.cast_pow, hrec1, hrec2] using hg.2.2.2
+
 /-- Exact finite-scale covering exponent upper bound derived from `erdos_kahane_bad_units_card_bound`:
 when `E = e * L`, `B_bad ≤ J / (2 * L)`, and `2 * e * L * log p ≤ J * log 2`, the normalized
 covering exponent `log(p^(2*E) * 4^(J - 1 - B_bad) * (p^(2*E))^B_bad) / log(p^(E*J))` is at most
@@ -596,6 +720,93 @@ theorem erdos_kahane_covering_exponent_tendsto_zero (p e : ℕ) :
       (fun L : ℕ => (1 + 3 * Real.log 2 / ((e : ℝ) * Real.log p)) / (L : ℝ))
       Filter.atTop (nhds 0) :=
   tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+
+/-- Elementary partial binomial sum bound: `∑_{k=0}^B C(n, k) ≤ 2^n` for `B ≤ n`. -/
+theorem sum_choose_le_two_pow {n B : ℕ} (hB : B ≤ n) :
+    ∑ k ∈ Finset.range (B + 1), n.choose k ≤ 2 ^ n := by
+  calc
+    ∑ k ∈ Finset.range (B + 1), n.choose k
+        ≤ ∑ k ∈ Finset.range (n + 1), n.choose k :=
+          Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.succ_le_succ hB))
+    _ = 2 ^ n := Nat.sum_range_choose n
+
+/-- Full binomial-sum covering exponent upper bound: summing over all `≤ B_bad`-element bad-block
+subsets multiplies the tree bound by `∑_{k=0}^{B_bad} C(J - 1, k) ≤ 2^(J - 1)`, bumping the
+`3 * log 2` constant cleanly to `4 * log 2`. -/
+theorem erdos_kahane_binomial_covering_exponent_bound {p e L J B_bad : ℕ}
+    (hp : 2 ≤ p) (he : 1 ≤ e) (hL : 1 ≤ L) (hJ : 1 ≤ J)
+    (hB : B_bad ≤ J / (2 * L))
+    (hJ_large : 2 * (e : ℝ) * (L : ℝ) * Real.log p ≤ (J : ℝ) * Real.log 2) :
+    Real.log (((∑ k ∈ Finset.range (B_bad + 1), (J - 1).choose k) *
+        (p ^ (2 * (e * L)) * 4 ^ (J - 1 - B_bad) * (p ^ (2 * (e * L))) ^ B_bad) : ℕ) : ℝ) /
+      Real.log ((p ^ ((e * L) * J) : ℕ) : ℝ) ≤
+    (1 + 4 * Real.log 2 / ((e : ℝ) * Real.log p)) / (L : ℝ) := by
+  set S_bin : ℕ := ∑ k ∈ Finset.range (B_bad + 1), (J - 1).choose k
+  set N_tree : ℕ := p ^ (2 * (e * L)) * 4 ^ (J - 1 - B_bad) * (p ^ (2 * (e * L))) ^ B_bad
+  have hp_gt1 : (1 : ℝ) < (p : ℝ) := by exact_mod_cast (by omega : 1 < p)
+  have hlogp : 0 < Real.log (p : ℝ) := Real.log_pos hp_gt1
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have he_pos : (0 : ℝ) < (e : ℝ) := by positivity
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by positivity
+  have hJ_pos : (0 : ℝ) < (J : ℝ) := by positivity
+  have hB_le : B_bad ≤ J - 1 := by
+    have h1 : B_bad * (2 * L) ≤ J :=
+      le_trans (Nat.mul_le_mul_right _ hB) (Nat.div_mul_le_self J (2 * L))
+    have h2 : 2 * B_bad ≤ B_bad * (2 * L) := by nlinarith
+    omega
+  have hS_pos : 0 < S_bin := by
+    have h0 : 1 ≤ S_bin := by
+      have hmem : 0 ∈ Finset.range (B_bad + 1) := Finset.mem_range.mpr (Nat.succ_pos B_bad)
+      simpa using Finset.single_le_sum (f := fun k => (J - 1).choose k) (fun _ _ => Nat.zero_le _) hmem
+    omega
+  have hS_le : S_bin ≤ 2 ^ (J - 1) := sum_choose_le_two_pow hB_le
+  have hN_pos : 0 < N_tree := by
+    have hp0 : 0 < p := by omega
+    positivity
+  have hden_eq :
+      Real.log ((p ^ ((e * L) * J) : ℕ) : ℝ) = (e : ℝ) * (L : ℝ) * (J : ℝ) * Real.log p := by
+    have hcast : ((p ^ ((e * L) * J) : ℕ) : ℝ) = (p : ℝ) ^ ((e * L) * J) := by push_cast; rfl
+    rw [hcast, Real.log_pow]
+    push_cast
+    ring
+  have hden_pos : 0 < Real.log ((p ^ ((e * L) * J) : ℕ) : ℝ) := by
+    rw [hden_eq]
+    positivity
+  have hlog_S : Real.log (S_bin : ℝ) ≤ (J : ℝ) * Real.log 2 := by
+    calc
+      Real.log (S_bin : ℝ) ≤ Real.log ((2 ^ (J - 1) : ℕ) : ℝ) :=
+        Real.log_le_log (by exact_mod_cast hS_pos) (by exact_mod_cast hS_le)
+      _ = ((J - 1 : ℕ) : ℝ) * Real.log 2 := by
+        have hcast : ((2 ^ (J - 1) : ℕ) : ℝ) = (2 : ℝ) ^ (J - 1) := by push_cast; rfl
+        rw [hcast, Real.log_pow]
+      _ ≤ (J : ℝ) * Real.log 2 := by
+        have hJm1 : ((J - 1 : ℕ) : ℝ) ≤ (J : ℝ) := by exact_mod_cast (by omega : J - 1 ≤ J)
+        nlinarith
+  have hdiv_S :
+      Real.log (S_bin : ℝ) / Real.log ((p ^ ((e * L) * J) : ℕ) : ℝ) ≤
+        (Real.log 2 / ((e : ℝ) * Real.log p)) / (L : ℝ) := by
+    have h1 := div_le_div_of_nonneg_right hlog_S (le_of_lt hden_pos)
+    refine le_trans h1 ?_
+    rw [hden_eq]
+    have heq :
+        (J : ℝ) * Real.log 2 / ((e : ℝ) * (L : ℝ) * (J : ℝ) * Real.log p) =
+          (Real.log 2 / ((e : ℝ) * Real.log p)) / (L : ℝ) := by
+      field_simp
+    rw [heq]
+  have hdiv_N := erdos_kahane_covering_exponent_bound hp he hL hJ hB hJ_large
+  have hsplit :
+      Real.log ((S_bin * N_tree : ℕ) : ℝ) / Real.log ((p ^ ((e * L) * J) : ℕ) : ℝ) =
+        Real.log (S_bin : ℝ) / Real.log ((p ^ ((e * L) * J) : ℕ) : ℝ) +
+        Real.log (N_tree : ℝ) / Real.log ((p ^ ((e * L) * J) : ℕ) : ℝ) := by
+    rw [Nat.cast_mul, Real.log_mul (by exact_mod_cast hS_pos.ne') (by exact_mod_cast hN_pos.ne'),
+      add_div]
+  rw [hsplit]
+  have hrhs :
+      (Real.log 2 / ((e : ℝ) * Real.log p)) / (L : ℝ) +
+        (1 + 3 * Real.log 2 / ((e : ℝ) * Real.log p)) / (L : ℝ) =
+      (1 + 4 * Real.log 2 / ((e : ℝ) * Real.log p)) / (L : ℝ) := by
+    ring
+  linarith
 
 /-! ## Section 5: Finite-Scale p-Adic Pisot Exact-Overlap Pigeonhole & Fourier Tail Bound -/
 
@@ -725,6 +936,95 @@ theorem padic_pisot_exact_overlap_pigeonhole {a p e M : ℕ}
           (fun w : Fin N → D =>
             ∑ k : Fin N, (w k : ℕ) * (p ^ e) ^ k.val * a ^ (N - 1 - k.val)) :=
   ⟨M * p ^ e + 1, fun _ hN => padic_pisot_exact_overlap_pigeonhole_of_ge ha ha_lt hD_bound hD_card hN⟩
+
+/-- Signed integer `p`-adic Pisot exact-overlap pigeonhole: for any signed integer `a : ℤ` with
+`1 ≤ |a| < p^e` and any finite signed integer digit set `D ⊆ [-M, M]` with `|D| > p^e`, for all
+sufficiently large `N`, the cylinder-sum map
+`w : Fin N → D ↦ ∑_{k=0}^{N-1} w(k) * (p^e)^k * a^(N - 1 - k)` is **not injective**. -/
+theorem padic_pisot_exact_overlap_pigeonhole_int {a : ℤ} {p e M : ℕ}
+    (ha : 1 ≤ |a|) (ha_lt : |a| < (p ^ e : ℤ)) {D : Finset ℤ}
+    (hD_bound : ∀ d ∈ D, |d| ≤ (M : ℤ)) (hD_card : p ^ e < D.card) :
+    ∃ N₀ : ℕ, ∀ N ≥ N₀,
+      ¬ Function.Injective
+          (fun w : Fin N → D =>
+            ∑ k : Fin N, (w k : ℤ) * ((p ^ e : ℤ)) ^ k.val * a ^ (N - 1 - k.val)) := by
+  set B := p ^ e
+  have ha_nat_pos : 1 ≤ a.natAbs := by
+    have : (1 : ℤ) ≤ (a.natAbs : ℤ) := by simpa [Int.natCast_natAbs] using ha
+    exact_mod_cast this
+  have ha_nat_lt : a.natAbs < B := by
+    have : (a.natAbs : ℤ) < (B : ℤ) := by
+      simpa [B, Int.natCast_natAbs, Nat.cast_pow] using ha_lt
+    exact_mod_cast this
+  have hB2 : 2 ≤ B := by omega
+  refine ⟨2 * M * B + 1, fun N hN => ?_⟩
+  have hN1 : 1 ≤ N := by omega
+  let f : (Fin N → D) → ℤ :=
+    fun w => ∑ k : Fin N, (w k : ℤ) * ((p ^ e : ℤ)) ^ k.val * a ^ (N - 1 - k.val)
+  let K : ℕ := M * B ^ N
+  have hmaps :
+      Set.MapsTo f (Finset.univ : Finset (Fin N → D)) (Finset.Icc (-(K : ℤ)) (K : ℤ)) := by
+    intro w _
+    rw [Finset.mem_coe, Finset.mem_Icc, ← abs_le]
+    have hgeom : ∑ k : Fin N, B ^ k.val * a.natAbs ^ (N - 1 - k.val) ≤ B ^ N := by
+      have hid := geom_sum_pow_mul_sub_add (le_of_lt ha_nat_lt) N
+      have hpos : 1 ≤ B - a.natAbs := by omega
+      calc
+        ∑ k : Fin N, B ^ k.val * a.natAbs ^ (N - 1 - k.val)
+            ≤ (B - a.natAbs) * ∑ k : Fin N, B ^ k.val * a.natAbs ^ (N - 1 - k.val) :=
+              Nat.le_mul_of_pos_left _ hpos
+        _ ≤ B ^ N := by omega
+    calc
+      |f w| ≤ ∑ k : Fin N, |(w k : ℤ) * ((p ^ e : ℤ)) ^ k.val * a ^ (N - 1 - k.val)| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ = ∑ k : Fin N, |(w k : ℤ)| * ((B : ℤ) ^ k.val * (a.natAbs : ℤ) ^ (N - 1 - k.val)) := by
+            refine Finset.sum_congr rfl fun k _ => ?_
+            have hpabs : |(p : ℤ)| = (p : ℤ) := abs_of_nonneg (Nat.cast_nonneg p)
+            rw [abs_mul, abs_mul, abs_pow, abs_pow, abs_pow, hpabs,
+              ← Int.natCast_natAbs a, mul_assoc]
+            simp [B]
+      _ ≤ ∑ k : Fin N, (M : ℤ) * ((B : ℤ) ^ k.val * (a.natAbs : ℤ) ^ (N - 1 - k.val)) :=
+            Finset.sum_le_sum fun k _ =>
+              mul_le_mul_of_nonneg_right (hD_bound (w k).1 (w k).2) (by positivity)
+      _ = (M : ℤ) * ((∑ k : Fin N, B ^ k.val * a.natAbs ^ (N - 1 - k.val) : ℕ) : ℤ) := by
+            rw [← Finset.mul_sum]
+            congr 1
+            push_cast
+            rfl
+      _ ≤ (M : ℤ) * ((B ^ N : ℕ) : ℤ) :=
+            mul_le_mul_of_nonneg_left (by exact_mod_cast hgeom) (by positivity)
+      _ = (K : ℤ) := by simp [K]
+  have hcard_lt :
+      (Finset.Icc (-(K : ℤ)) (K : ℤ)).card < (Finset.univ : Finset (Fin N → D)).card := by
+    have hIcc : (Finset.Icc (-(K : ℤ)) (K : ℤ)).card = 2 * K + 1 := by
+      rw [Int.card_Icc]
+      have : (K : ℤ) + 1 - -(K : ℤ) = ((2 * K + 1 : ℕ) : ℤ) := by push_cast; ring
+      rw [this, Int.toNat_natCast]
+    rw [hIcc, Finset.card_univ, Fintype.card_fun, Fintype.card_coe, Fintype.card_fin]
+    have h1 : B ^ N + N * B ^ (N - 1) ≤ (B + 1) ^ N := nat_pow_succ_ge_add_mul B hN1
+    have h2 : (B + 1) ^ N ≤ D.card ^ N := Nat.pow_le_pow_left hD_card N
+    have hBN : 2 ≤ B ^ N := by
+      calc
+        2 ≤ B := hB2
+        _ = B ^ 1 := (pow_one B).symm
+        _ ≤ B ^ N := Nat.pow_le_pow_right (by omega) hN1
+    have hBpred : 1 ≤ B ^ (N - 1) := Nat.one_le_pow _ _ (by omega)
+    have hmul_pow : (2 * M * B + 1) * B ^ (N - 1) = 2 * K + B ^ (N - 1) := by
+      have hpow : B * B ^ (N - 1) = B ^ N := by
+        cases N with
+        | zero => omega
+        | succ m => simp only [Nat.add_sub_cancel]; rw [pow_succ']
+      calc
+        (2 * M * B + 1) * B ^ (N - 1) = 2 * M * (B * B ^ (N - 1)) + B ^ (N - 1) := by ring
+        _ = 2 * K + B ^ (N - 1) := by rw [hpow]; dsimp only [K]; ring
+    have hNmul : 2 * K + B ^ (N - 1) ≤ N * B ^ (N - 1) := by
+      rw [← hmul_pow]
+      exact Nat.mul_le_mul_right _ hN
+    omega
+  intro hinj
+  obtain ⟨w₁, _, w₂, _, hne, heq⟩ :=
+    Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard_lt hmaps
+  exact hne (hinj heq)
 
 /-- Uniform-digit Fourier transform factor of `D = Fin M` at frequency `r : ℝ`. -/
 noncomputable def uniformDigitFourierFactor (M : ℕ) (r : ℝ) : ℂ :=

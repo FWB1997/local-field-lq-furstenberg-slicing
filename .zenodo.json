@@ -1,0 +1,24 @@
+{
+  "title": "Ultrametric L^q-Dimension Formulas Without Tree Regularization, Local-Field Bernoulli Convolutions, and the Z_p^x-Odometer versus F_Q[[t]]^x Frobenius-Collapse Slicing Dichotomy",
+  "description": "Release v1.0.0: Pure-ASCII AMS-LaTeX manuscript (2,618 lines, 40 primary-source verified references), 10 deterministic zero-random-seed finite-ring dual-litmus numerical controls (C1-C10, Python 3.10+ with NumPy), and Lean 4.36.0 formalization library LocalFieldLqSlicing (7 files, 8,329 lines, 142 public theorems/lemmas, 60 public definitions, 57 substantive #print axioms checks strictly within {propext, Classical.choice, Quot.sound}, zero sorry, zero warnings, importing only mathlib4 and teorth/pfr). Establishes a tree-free ultrametric L^q-inverse theorem and 4-line Jensen-Gibbs L^q-telescoping lemma yielding exact L^q-dimensions D_q(mu) = min(1, sigma_q) on Z_p, a characteristic-p L^q-PFR inverse theorem and finite-degree polynomial-digit dichotomy with sharp (B+1) Markov-Pivot L^2 singularity ceiling over F_Q((t)), local-field Bernoulli convolution theorems (p-adic Erdos-Kahane, sharp L^q-densities via martingale Holder interpolation, p-adic Pisot singularities, and characteristic-p height-1 separable transversality), empty-exceptional-set L^q-projections and uniform Furstenberg slicing driven by the Z_p^x-odometer when log_p(u) != 0, and the characteristic-p Frobenius-collapse obstruction, explicit u = 1 + t^2 subfield counterexample, and non-commutative affine orbit valuation dichotomy. Companion repository: https://github.com/FWB1997/local-field-lq-furstenberg-slicing",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "FWB1997",
+      "orcid": "0009-0007-9713-4257"
+    }
+  ],
+  "keywords": [
+    "non-Archimedean local fields",
+    "L^q-dimensions",
+    "self-similar measures",
+    "Bernoulli convolutions",
+    "Furstenberg slicing",
+    "p-adic odometer",
+    "Polynomial Freiman-Ruzsa",
+    "Lean 4",
+    "formal verification"
+  ],
+  "notes": "Authorship & AI Transparency Notice: Developed by Weibin Fu (FWB1997) with AI-assisted mathematical drafting, Lean 4.36.0 formalization, and deterministic numerical verification under human mathematical direction, audit protocol enforcement, and release stewardship. Machine verification of Tier 1 finite-ring cores is provided by the Lean 4.36.0 kernel (7 files, 8,329 lines, 142 public theorems/lemmas, 57 #print axioms checks strictly within {propext, Classical.choice, Quot.sound}, zero sorry, zero warnings) and automated GitHub Actions CI; Tier 2 continuous and measure-theoretic passages are documented explicitly in Table 1 of paper/main.tex."
+}
