@@ -1,67 +1,58 @@
-# Local-Field $L^q$-Dimension Formulas, Bernoulli Convolutions, and the $\mathbb{Z}_p^\times$-Odometer versus $\mathbb{F}_Q[[t]]^\times$ Frobenius-Collapse Slicing Dichotomy
+# Tree-Free Higher-Dimensional Local-Field $L^q$-Inverse Theory, Galois-Non-Conjugate $K/\mathbb{Q}_p$ Slicing, and the Positive-Characteristic Breakdown of Shmerkin's Paradigm
 
-Companion research manuscript, **Lean 4.36.0** formalization (`LocalFieldLqSlicing`), and deterministic zero-random-seed Python verification suite for:
+Companion repository (`v5.0.0`) containing **two focused, self-contained pure-ASCII AMS-LaTeX submission manuscripts** (plus the unified `v3.0.0` archival monograph `paper/main.tex`), the machine-verified **Lean 4.36.0** formalization library `LocalFieldLqSlicing` (`16` files, `14,851` lines, `228` public theorems/lemmas, `93` public definitions, `118` substantive `#print axioms` checks), and the deterministic zero-random-seed Python finite-ring verification suite (`C1`-`C31`).
 
-> **Ultrametric $L^q$-Dimension Formulas Without Tree Regularization, Local-Field Bernoulli Convolutions, and the $\mathbb{Z}_p^\times$-Odometer versus $\mathbb{F}_Q[[t]]^\times$ Frobenius-Collapse Slicing Dichotomy**
+> **Scope & Verification Boundary Note**: The Lean 4.36.0 library (`16` files, `14,851` lines, `228` public theorems/lemmas, `93` public definitions, `118` substantive `#print axioms` checks strictly within `{propext, Classical.choice, Quot.sound}`, zero `sorry`, zero warnings, `autoImplicit = false`) machine-verifies the **Tier 1** algebraic, combinatorial, finite-ring information-theoretic, and genuine Mathlib `PadicInt` topological & Diophantine helpers/engines. All **Tier 2** analytic, martingale, measure-theoretic, and limiting passages are proved rigorously on paper and itemized explicitly in Table 1 of each manuscript.
 
-> **Verification Scope Note:** The companion **Lean 4.36.0** library machine-verifies the finite-ring algebraic, combinatorial, Fourier, and information-theoretic cores (Tier 1, `8,329` lines, `142` public theorems/lemmas, `57` `#print axioms` checks), while continuous local-field limits, Tao-Vu Asymmetric BSG, and ergodic/measure-theoretic passages are proved in `paper/main.tex` (Tier 2). See Table 1 of `paper/main.tex` for the full item-by-item verification boundary.
+## Focused Standalone Manuscripts (`v5.0.0`)
 
-## Key Results
+### 1. Flagship Paper II (Characteristic-$0$ All-Degree $K/\mathbb{Q}_p$ Engine & Zero-Separation Slicing): [`paper/paper2_padic_zero_sep_slicing.tex`](paper/paper2_padic_zero_sep_slicing.tex)
+**Title**: *Tree-Free Higher-Dimensional $L^q$-Inverse Theory, Galois-Non-Conjugate Projections, and Zero-Separation Furstenberg Slicing over Arbitrary Finite Extensions $K/\mathbb{Q}_p$* (`23` primary-source verified references).
 
-1. **Tree-Free $\mathbb{Z}_p$ $L^q$-Inverse Engine & Exact $L^q$-Dimensions (Theorem 1.1):** Eliminates tree regularization entirely via an exact four-line Jensen-Gibbs $L^q$-telescoping lemma paired directly with asymmetric BSG, zero-error multiscale entropy, a four-line $\mathbb{Z}/p^L\mathbb{Z}$ local Fourier spectral gap, and greedy disjoint interval covering, yielding $D_q(\mu) = \min(1, \sigma_q)$ for all $q \in (1, \infty)$ under exponential separation.
-2. **Characteristic-$p$ $L^q$-PFR Inverse Theory & Polynomial-Digit Dichotomy (Theorem 1.2 & Proposition 1.3):** Establishes an ultrametric $L^q$-PFR inverse theorem (wired live to `teorth/pfr`), exact constant-$1$ $L^q$ graded-filtration contraction, a three-line pigeonhole-Hölder proof of $D_q(\mu) = \sigma_q$ for all $q > 1$ without exact overlaps over $\mathbb{F}_p[\lambda]_{\le B}^d$, and a sharp $(B+1)$ Markov-Pivot $L^2$ subspace-expansion and singularity ceiling $D_2(\mu) < 1$ whenever $\psi_{\min} > 0$.
-3. **Local-Field Bernoulli Convolutions (Theorem 1.4):** Proves a $p$-adic Erdős-Kahane theorem ($\dim_{\mathrm{H}} = 0$), sharp $L^q(m_{\mathbb{Z}_p})$ densities whenever $\sigma_q > 1$ ($q \in [2, \infty)$) via Strassmann separation and $p$-adic martingale Hölder interpolation, sharp $p$-adic Pisot singularities, and characteristic-$p$ height-$1$ separable transversality $L^2$-density.
-4. **$\mathbb{Z}_p^\times$-Odometer vs. $\mathbb{F}_Q[[t]]^\times$ Frobenius-Collapse Dichotomy (Proposition 1.5, Theorems 1.6-1.7, Proposition 1.8):** Proves empty exceptional sets for $L^q$-projections across all $q \in (1, \infty)$ without separation assumptions and uniform Furstenberg slicing for all $\theta \in \mathbb{Z}_p^\times$, $x \in \mathbb{Z}_p$ whenever $\log_p(u_1^b / u_2^a) \neq 0$, contrasted sharply with universal characteristic-$p$ Frobenius collapse ($\dim_{\mathrm{B}}(\overline{\Gamma}) = 0$), the explicit infinite-order counterexample $u = 1 + t^2$ on $\mathbb{F}_Q[[t^2]]$, and the non-commutative affine orbit valuation dichotomy $1/v_t(u - 1)$.
+- **Tree-Free Nakayama-SNF $d$-Dimensional Ultrametric $L^q$-Inverse Theorem (`thm:kqp-lq-inverse`)**: Self-contained $d$-dimensional $L^q$-inverse theorem on $(\mathbb{Z}/p^{k L_0}\mathbb{Z})^d$ ($d \ge 1$) via elementary $L$-fold Nakayama bases, 5-line Fourier-TV + Fannes-Audenaert + KVM cancellation, exact Smith Normal Form transition-block counting ($\le d$ non-free blocks), exact filtration conditioning, and 4-line global Quotient-Fiber Jensen-Gibbs telescoping — eliminating Euclidean tree regularization, approximate subspaces, and Freiman black boxes.
+- **All-Degree $d \ge 2$ Galois-Non-Conjugate Zero-Separation & Zero-Unsaturation Projections and Pointwise Furstenberg Slicing (`thm:kqp-galois-slicing`)**: Under canonical uniformizer-invariant Iwasawa Galois non-conjugacy `(GNC)` ($\mathbb{Q}_p(\log_p^{\mathrm{Iw}}(\lambda_1)) = \mathbb{Q}_p(\log_p^{\mathrm{Iw}}(\lambda_2)) = K$, distinct minimal polynomials of $\log_p^{\mathrm{Iw}}(\lambda_i)/v_p(\lambda_i)$), proves codimension-$k$ projections $D_q(\pi_{K/V}(\mu_A * S_\theta \mu_B)) = \min(k/d, D_q(\mu_A) + D_q(\mu_B))$ for all $q \in (1, \infty)$, $k \in \{1, \dots, d\}$, $V \in \operatorname{Gr}(d-k, K)$, and $\theta \in \mathcal{O}_K^\times$ — removing **both** separation and Corso-Shmerkin's $q$-unsaturation hypothesis across every degree $d \ge 2$ — alongside single-measure $D_q(\mu) = \min(1, \tau_q)$ under exponential separation and uniform pointwise Furstenberg slicing for weak-Ahlfors/OSC attractors and compact base-$\lambda$ subshifts.
+- **Commensurable-Phase Extension & Three-Part Sharpness/Method-Obstruction Atlas (`thm:kqp-commensurable-sharpness`)**: Extends `thm:kqp-galois-slicing`(a) to commensurable-phase varying-valuation IFSs in all degrees $d \ge 2$ via quasi-subadditive Sturman-Stark semi-uniformity, paired with the ramified $e_K = 2$ Eisenstein $\varpi^2 + 6\varpi - 3 = 0$ kill-example ($K = \mathbb{Q}_3(\sqrt{3})$, $\mu_{3^\infty}(K)=\{1\}$), the $d = 2$ Norm-$1$ torus non-product/Vandermonde obstruction, and the $d = 4$ biquadratic subfield-product trap.
+- **Universal $q = 1$ Non-Homogeneous $K/\mathbb{Q}_p$ Projections, Subfield-Trap Phase Transitions, and $\mathbb{Z}_p$ Zero-Separation Diophantine Slicing (`thm:A1`, `thm:B-nonhom-q1`, `prop:B-phase`, `thm:B-diophantine`)**: Complete $q=1$ theory over every $K/\mathbb{Q}_p$, $p=101$ and $\mathbb{Q}_3(\sqrt{2})$ $q=1$ vs. $q>1$ phase transitions, and zero-separation irrational-direction $\mathbb{Z}_p$ $L^q$-projections (complete algebraic iff via Yu 2007, unconditional $\mathbb{Q}$-rank $\le 2$ super-Liouville theorem, sharp rank-$3$ interleaved-Liouville barrier).
+
+### 2. Flagship Paper I (Characteristic-$p$ Paradigm Breakdown & Exact Height-$1$ Regularity): [`paper/paper1_charp_lq_flagship.tex`](paper/paper1_charp_lq_flagship.tex)
+**Title**: *Failure of Shmerkin's $L^q$-Paradigm in Positive Characteristic: Asymmetric $L^q$-PFR, Rank-$1$ Disproofs, Positive-Dimension Exceptional Sets, and Full-$\mathrm{SL}_2$ Non-Commutative Dichotomies* (`31` primary-source verified references).
+
+- **Asymmetric $L^q$-PFR, Rank-$1$ $q=1$ Exact Dimension, and Complete Rank-$1$ ($\mathbb{F}_p[[t]]$) $L^q$-Disproof (`thm:A2`, `prop:A2poly`, `prop:charp-q1-rank1`, `thm:A2-nonclosure`, `thm:A2-rank1-disproof`)**: Quotient Jensen-Gibbs bridge from `teorth/pfr`, minimal 3-map degree-2 Artin-Schreier counterexample, universal all-$(p, \lambda, q)$ Hensel-algebraic and DVR Smith Normal Form strictly $L^1$-AC counterexamples, and uniform-weight ($p_0 = 0$) counterexamples with $\sigma_q \to \infty$.
+- **Uniformizer Height-$1$ Compositional-Inversion Isometry, $\dim_{\mathrm{H}} \to 1$ Exceptional Sets, and Exact Toeplitz Fourier-Moment Factorization (`thm:C`, `prop:height1-toeplitz-moments`)**: Exact all-$s$ lower-triangular Toeplitz moment identity on $U_1^*$ yielding sharp Peres-Schlag $L^2$ bounds $\le 2 - \sigma_2$, all-$q < \infty$ $L^q$-density and $C^\alpha$-Hölder continuous density bounds, and $\dim_{\mathrm{H}}(\{\dim_{\mathrm{F}}(\mu_\lambda) = 0\}) = 0$ via a closed-form Legendre rate function.
+- **Full-$\mathrm{SL}_2(\mathbb{F}_p[[t]])$ All-Prime Disproof Matching Universal Kaufman & Falconer Bounds (`thm:D`, `prop:sl2-kaufman-falconer-matching`)**: Equal-weight SSC measures generating all of $\mathrm{SL}_2(\mathbb{F}_p[[t]])$ ($p \ge 2$, including exact char-$2$ commutator shift $[D_t, I + t^m E] = I + t^{m+2} E$) with $E_1(\eta) = \emptyset$, upgraded via $\mathbb{F}_p[[t^k]]$-submodules $V_a \cdot R_k \subseteq V_a$ to match both Kaufman and Falconer $L^2$ upper bounds to within $1/k$ (reaching $1 - 1/k \to 1$ at fixed $p \ge 2$).
+- **Frobenius Collapse, Arbitrary-Gap Upper-Triangular Dichotomy, and Exact-Haar-Mixing $L^2$ Lower Bound / Counterexample (`prop:C`, `prop:C-sft`, `thm:E`, `prop:arbitrary-gap-uppertri`, `prop:exact-haar-lq-threshold`)**: Exact Fourier iff for $N$-step Haar mixing at arbitrary $\Delta \ge 1$, unconditional $\frac{2\Delta}{2\Delta + e_1}$ $L^2$ lower bound, and $\Delta < \frac{q-1}{q} e_1$ equal-weight SSC counterexample.
+
+### 3. Unified Archival Monograph (`v3.0.0`): [`paper/main.tex`](paper/main.tex)
+Preserves the unified `v3.0.0` monograph (`5,354` lines, `46` references, including local-field Bernoulli convolutions `thm:A3`).
 
 ## Repository Layout
 
-- `paper/main.tex` — Complete pure-ASCII AMS-LaTeX manuscript (`2,618` lines, 40 primary-source verified references, Table 1 Honest Verification Boundary with explicit scope disclosures, Table 2 Deterministic Controls C1-C10).
-- `paper/local_field_lq_furstenberg_slicing.md` — Synchronized Markdown companion overview.
-- `lean/` — Lean 4.36.0 + Mathlib (`fc4f59e5`) + `teorth/pfr` (`54dc86a9`) library (`8,329` lines across 7 files, `142` public theorems/lemmas, `60` public definitions, `57` substantive `#print axioms` checks, `0` errors, `0` warnings, `0` `sorry`):
-  - `lean/LocalFieldLqSlicing/UltrametricRenyi.lean` (`1,692` lines)
-  - `lean/LocalFieldLqSlicing/ZModLocalFourierKVM.lean` (`1,639` lines)
-  - `lean/LocalFieldLqSlicing/CharpLqPFRAndPolyDigits.lean` (`1,298` lines)
-  - `lean/LocalFieldLqSlicing/PadicErdosKahaneAndPisot.lean` (`1,299` lines)
-  - `lean/LocalFieldLqSlicing/PadicOdometerAndSlicing.lean` (`969` lines)
-  - `lean/LocalFieldLqSlicing/CharpFrobeniusAndAffine.lean` (`1,342` lines)
-  - `lean/LocalFieldLqSlicing.lean` (`90` lines, root aggregator & `#print axioms` audit)
-- `scripts/verify_local_field_lq_slicing.py` — Deterministic zero-random-seed Python dual-litmus suite (`C1`-`C10`, runtime `0.38 s`).
-- `scripts/verify_lean_audit.py` — Automated full-repository audit (Lean banned-token scan, live `lake build`, `#print axioms` audit, pure-ASCII & closure LaTeX check, Markdown hygiene check, privacy scan).
-- `.github/workflows/ci.yml` — Dual-job GitHub Actions CI verifying Python numerics, manuscript/audit checks, and fresh-runner Lean 4.36.0 build & axiom audit.
+- `paper/paper2_padic_zero_sep_slicing.tex` — Standalone Paper II (all-degree $K/\mathbb{Q}_p$ $L^q$-inverse & slicing flagship, pure-ASCII AMS-LaTeX, `23` references).
+- `paper/paper1_charp_lq_flagship.tex` — Standalone Paper I (characteristic-$p$ flagship + Toeplitz/submodule upgrades, pure-ASCII AMS-LaTeX, `31` references).
+- `paper/main.tex` — Unified `v3.0.0` archival monograph (`5,354` lines, pure-ASCII AMS-LaTeX, `46` references).
+- `paper/local_field_lq_furstenberg_slicing.md` — Synchronized Markdown companion summary.
+- `lean/LocalFieldLqSlicing.lean` — Root entry module executing `118` substantive `#print axioms` checks (`177` lines).
+- `lean/LocalFieldLqSlicing/` — Fifteen verified Lean 4.36.0 modules (`mathlib4` + `teorth/pfr`, `14,674` lines, `228` public theorems/lemmas, `93` public definitions), including v5.0 modules:
+  - `V5HigherDimLqInverse.lean` (`543` lines, `5` non-vacuous analytic/combinatorial helpers: elementary $L$-fold Nakayama $p^L$-torsion iteration, pair-collision coset-concentration averaging, interval transition-block pigeonhole $\le d$, exact finite-map Quotient-Fiber Jensen-Gibbs for $q > 1$, and all-$q$ near/far power inequality)
+  - `V5CharpToeplitzAndSubmodule.lean` (`682` lines, `12` theorems/lemmas: `toeplitzMap_apply` specification guard, anti-triangular Toeplitz bijection, exact all-$s$ finite-field Toeplitz Fourier-moment factorization, subcritical $V_a \cdot R_k \subseteq V_a$ and supercritical $V_b \cdot V_a \subseteq V_{a+b-1}$ submodule closures with cardinality guards $|R_k|=p^M, |V_a|=p^{aM}$, exact finite-ring Haar-average $L^2$ projection identity, and discrete Kaufman linear-congruence bound $\le p^j$)
+  - Plus the 13 foundational v1-v4 modules (`UltrametricRenyi.lean`, `ZModLocalFourierKVM.lean`, `CharpLqPFRAndPolyDigits.lean`, `PadicErdosKahaneAndPisot.lean`, `PadicOdometerAndSlicing.lean`, `CharpFrobeniusAndAffine.lean`, `V2QuotientJensenAndCharpNonClosure.lean`, `V2NonHomogeneousAndPadicIntBridge.lean`, `V2CharpSFTAndUpperTriangular.lean`, `V3Rank1CharpDisproof.lean`, `V3DiophantineNonHomogSlicing.lean`, `V4CharpFlagship.lean`, `V4PadicZeroSepProjection.lean`).
+- `scripts/verify_local_field_lq_slicing.py` — Deterministic zero-random-seed Python 3.10+ (`numpy`) dual-litmus suite (`C1`-`C31`, runtime about `1.4 s`).
+- `scripts/verify_lean_audit.py` — Automated Lean static/live build, `118`-theorem `#print axioms`, all-`.tex` LaTeX, Markdown, and privacy audit script.
+- `.github/workflows/ci.yml` — Dual-job Cloud CI workflow (Python audit + `C1`-`C31` numerics; fresh-runner Lean 4.36.0 build + `118` `#print axioms` checks).
 
-## Reproducibility & Verification
-
-### 1. Deterministic Numerical Controls (Python 3.10+ with NumPy)
+## Quick Verification
 
 ```bash
-pip install numpy
+# 1. Deterministic finite-ring dual-litmus controls C1-C31 (Python 3.10+ with numpy)
 python scripts/verify_local_field_lq_slicing.py
-```
 
-Expected final line: `ALL_10_DUAL_LITMUS_CONTROLS_PASSED`.
-
-### 2. Lean 4.36.0 Build & Axiom Verification
-
-Requires `elan` (Lean toolchain `leanprover/lean4:v4.36.0`).
-
-```bash
-cd lean
-lake exe cache get
-lake build LocalFieldLqSlicing
-lake env lean LocalFieldLqSlicing.lean
-```
-
-All 57 substantive flagship `#print axioms` checks must report strictly within `{propext, Classical.choice, Quot.sound}` with zero errors and zero warnings.
-
-### 3. Automated Full-Repository Audit
-
-```bash
+# 2. Full static + live Lean 4.36.0 build and 118-theorem #print axioms audit
 python scripts/verify_lean_audit.py
 ```
 
 ## Authorship & AI Transparency
 
-Developed by Weibin Fu with AI-assisted mathematical drafting, Lean 4 formalization, and deterministic numerical verification under human mathematical direction, review, and stewardship. See Table 1 of `paper/main.tex` for the explicit item-by-item separation between Tier 1 (Lean 4 machine-verified) and Tier 2 (paper-verified analytic/literature) components.
+Developed by Weibin Fu (`FWB1997`, ORCID `0009-0007-9713-4257`) with AI-assisted mathematical drafting, Lean 4.36.0 formalization, and deterministic numerical verification under human mathematical direction, audit protocol enforcement, and release stewardship. Machine verification of Tier 1 cores is provided by the Lean 4.36.0 kernel and automated GitHub Actions CI; Tier 2 analytic and limiting arguments are audited explicitly in Table 1 of each manuscript.
 
 ## License
 

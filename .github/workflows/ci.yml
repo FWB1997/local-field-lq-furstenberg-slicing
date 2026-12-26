@@ -24,7 +24,7 @@ jobs:
       - name: Run static audit (Lean tokens, LaTeX, Markdown, privacy)
         run: python3 scripts/verify_lean_audit.py --static-only
 
-      - name: Run deterministic dual-litmus numerical suite (C1-C10)
+      - name: Run deterministic dual-litmus numerical suite (C1-C31)
         run: python3 scripts/verify_local_field_lq_slicing.py
 
   lean4-build-and-axiom-audit:

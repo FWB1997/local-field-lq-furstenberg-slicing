@@ -103,18 +103,17 @@ def audit_lean_static() -> list[str]:
     return errors
 
 
-def audit_latex() -> list[str]:
+def audit_single_latex(tex_path: Path) -> list[str]:
     errors: list[str] = []
-    if not PAPER_TEX.exists():
-        return ["Missing paper/main.tex"]
-    tex = PAPER_TEX.read_text(encoding="utf-8")
+    rel = tex_path.relative_to(ROOT)
+    tex = tex_path.read_text(encoding="utf-8")
 
     # Pure-ASCII check for pdfLaTeX / TeX Live safety
     for lineno, raw_line in enumerate(tex.splitlines(), start=1):
         non_ascii = [(col, ch, ord(ch)) for col, ch in enumerate(raw_line, start=1) if ord(ch) > 127]
         if non_ascii:
             sample = non_ascii[:3]
-            errors.append(f"Non-ASCII char in paper/main.tex:{lineno}: {sample}")
+            errors.append(f"Non-ASCII char in {rel}:{lineno}: {sample}")
 
     lines = []
     for raw_line in tex.splitlines():
@@ -134,11 +133,11 @@ def audit_latex() -> list[str]:
         elif ch == "}":
             depth -= 1
             if depth < 0:
-                errors.append("Unmatched closing brace `}` in paper/main.tex")
+                errors.append(f"Unmatched closing brace `}}` in {rel}")
                 break
         i += 1
     if depth != 0:
-        errors.append(f"Unbalanced braces in paper/main.tex (final depth = {depth})")
+        errors.append(f"Unbalanced braces in {rel} (final depth = {depth})")
 
     stack: list[str] = []
     for m in re.finditer(r"\\(begin|end)\{([^}]+)\}", body):
@@ -147,17 +146,17 @@ def audit_latex() -> list[str]:
             stack.append(env)
         else:
             if not stack or stack[-1] != env:
-                errors.append(f"Mismatched environment \\end{{{env}}} (stack={stack[-3:]})")
+                errors.append(f"Mismatched environment \\end{{{env}}} in {rel} (stack={stack[-3:]})")
                 break
             stack.pop()
     if stack:
-        errors.append(f"Unclosed LaTeX environments: {stack}")
+        errors.append(f"Unclosed LaTeX environments in {rel}: {stack}")
 
     labels = set(re.findall(r"\\label\{([^}]+)\}", body))
     refs = set(re.findall(r"\\(?:eq|auto|c|C)?ref\{([^}]+)\}", body))
     missing_refs = sorted(refs - labels)
     if missing_refs:
-        errors.append(f"Undefined LaTeX refs: {missing_refs}")
+        errors.append(f"Undefined LaTeX refs in {rel}: {missing_refs}")
 
     bibitems = set(re.findall(r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}", body))
     cites: set[str] = set()
@@ -169,16 +168,53 @@ def audit_latex() -> list[str]:
     missing_cites = sorted(cites - bibitems)
     uncited_bibs = sorted(bibitems - cites)
     if missing_cites:
-        errors.append(f"Undefined LaTeX citations: {missing_cites}")
+        errors.append(f"Undefined LaTeX citations in {rel}: {missing_cites}")
     if uncited_bibs:
-        errors.append(f"Uncited bibliography entries: {uncited_bibs}")
+        errors.append(f"Uncited bibliography entries in {rel}: {uncited_bibs}")
 
     for idx, para in enumerate(re.split(r"\n\s*\n", body), start=1):
         s_no_disp = re.sub(r"\\\[[\s\S]*?\\\]", "", para)
         s_no_disp = re.sub(r"\\begin\{(equation|align|gather)\*?\}[\s\S]*?\\end\{\1\*?\}", "", s_no_disp)
         if len(re.findall(r"(?<!\\)\$", s_no_disp)) % 2 == 1:
-            errors.append(f"Unbalanced inline `$` in paper/main.tex paragraph {idx}: {para[:100]!r}")
+            errors.append(f"Unbalanced inline `$` in {rel} paragraph {idx}: {para[:100]!r}")
 
+    # Check for unbraced inner `[` or `]` inside optional theorem/section/proof `[...]` arguments
+    opt_pat = re.compile(
+        r"\\(?:begin\{(?:theorem|proposition|lemma|corollary|definition|remark|example|conjecture|question|proof)\}|title|section|subsection|caption)\["
+    )
+    for m in opt_pat.finditer(body):
+        pos = m.end()
+        lineno = body[: m.start()].count("\n") + 1
+        brace_depth = 0
+        for k in range(pos, min(len(body), pos + 400)):
+            ch = body[k]
+            if ch == "{":
+                brace_depth += 1
+            elif ch == "}":
+                brace_depth -= 1
+            elif ch == "[" and brace_depth == 0:
+                errors.append(f"Unbraced `[` inside optional title at {rel}:{lineno}")
+                break
+            elif ch == "]" and brace_depth == 0:
+                break
+
+    # Check duplicate \label declarations
+    seen_labels: set[str] = set()
+    for lbl in re.findall(r"\\label\{([^}]+)\}", body):
+        if lbl in seen_labels:
+            errors.append(f"Duplicate LaTeX label in {rel}: {lbl}")
+        seen_labels.add(lbl)
+
+    return errors
+
+
+def audit_latex() -> list[str]:
+    tex_files = sorted((ROOT / "paper").glob("*.tex"))
+    if not tex_files:
+        return ["No .tex files found under paper/"]
+    errors: list[str] = []
+    for tex_path in tex_files:
+        errors.extend(audit_single_latex(tex_path))
     return errors
 
 
